@@ -30,8 +30,7 @@ export default function ValueWithUnitWidget(props: {
     size?: string
     onChange?: (newValue: number) => void
 }) {
-    const { step, secondaryLabel, icon, unit, tabIndex, color, onChange } =
-        props
+    const { secondaryLabel, icon, unit, tabIndex, color, onChange } = props
     const {
         name: unitName,
         converter: unitConverter,
@@ -45,8 +44,17 @@ export default function ValueWithUnitWidget(props: {
         max: unitConverter(props.max),
     }
 
+    // step is in the register unit; map it to the displayed unit
+    const displayStep =
+        props.step === undefined
+            ? undefined
+            : Math.abs(unitConverter(props.step) - unitConverter(0))
     const precision =
-        step === undefined ? 1 : step < 1 ? Math.ceil(-Math.log10(step)) : 0
+        displayStep === undefined
+            ? 1
+            : displayStep < 1
+            ? Math.ceil(-Math.log10(displayStep))
+            : 0
     const hasValue = !isNaN(value)
     const valueText = hasValue ? renderWithPrecision(value, precision) : "--"
     const valueTextLength = useDebouncedValueTextLength(valueText)
@@ -134,7 +142,7 @@ export default function ValueWithUnitWidget(props: {
                         color="secondary"
                         min={min}
                         max={max}
-                        step={step}
+                        step={displayStep}
                         value={value}
                         onChange={handleChange}
                         aria-label={unitName || secondaryLabel}

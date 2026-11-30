@@ -2,6 +2,7 @@ import React from "react"
 import SvgWidget from "../widgets/SvgWidget"
 import useWidgetTheme from "../widgets/useWidgetTheme"
 import { useId } from "react"
+import useUnitConverter from "../ui/useUnitConverter"
 import "./fwd-edu.css"
 
 export default function FwdSonarWidget(props: {
@@ -16,8 +17,13 @@ export default function FwdSonarWidget(props: {
         useWidgetTheme(color)
     const clipId = useId()
 
+    // value arrives in cm; display in the user's distance unit (m or cm)
+    const { name: unitName, converter } = useUnitConverter("m")
     const hasValue = !isNaN(value)
-    const tvalue = hasValue ? `${(value / 100).toFixed(2)} m` : `--`
+    const displayValue = converter(value / 100)
+    const tvalue = hasValue
+        ? `${displayValue.toFixed(unitName === "cm" ? 0 : 2)} ${unitName}`
+        : `--`
 
     const w = 60
 
