@@ -2,6 +2,7 @@
 /// <reference path="../../../jacdac-ts/jacdac-spec/spectool/jdspec.d.ts" />
 import { prettyUnit } from "../../../jacdac-ts/src/jdom/pretty"
 import useLocalStorage from "../hooks/useLocalStorage"
+import useFwdFifaProject from "../makecode/useFwdFifaProject"
 
 const adapters: Record<string, Record<string, (v: number) => number>> = {
     "°C": {
@@ -16,6 +17,10 @@ const adapters: Record<string, Record<string, (v: number) => number>> = {
         A: v => v,
         mA: v => 1000 * v,
     },
+    m: {
+        m: v => v,
+        cm: v => 100 * v,
+    },
 }
 const inverters: Record<string, Record<string, (v: number) => number>> = {
     "°F": {
@@ -26,6 +31,9 @@ const inverters: Record<string, Record<string, (v: number) => number>> = {
     },
     mA: {
         A: v => v / 1000,
+    },
+    cm: {
+        m: v => v / 100,
     },
 }
 
@@ -52,6 +60,8 @@ export default function useUnitConverter(unit: jdspec.Unit | string): {
     inverter: (v: number) => number
     names?: string[]
 } {
+    // Forward Education: FIFA Foundation projects show distance in cm by default
+    const fwdFifa = useFwdFifaProject()
     if (!unit)
         return {
             converter: v => v,
@@ -72,7 +82,8 @@ export default function useUnitConverter(unit: jdspec.Unit | string): {
         }
 
     const names = Object.keys(adapter)
-    const name = settings[unit] || names[0]
+    const name =
+        settings[unit] || (unit === "m" && fwdFifa ? "cm" : names[0])
     const converter = adapter[name] || identity
     const inverter = inverters[name]?.[unit] || identity
 
